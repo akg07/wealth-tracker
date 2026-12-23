@@ -1,3 +1,3 @@
-:HL["/wealth-tracker/_next/static/chunks/22r57krj79hom.css","style"]
+:HL["/wealth-tracker/_next/static/chunks/3_bndhijqasx1.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"_hhdRfCyeMLTpKmiEXLWb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"LKbgwabIBJ1Z6Ckg3HaZS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
