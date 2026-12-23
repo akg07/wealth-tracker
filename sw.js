@@ -1,0 +1,38 @@
+// Lets the installed app open without internet. site.mjs fills in the three values below for every publish.
+const VERSION = "5fd26c5f0b72", START = "b2537c9ca156414d489eb1cdd998b3eeaaec5ac8a937ec576c6c2aa1284f6c4f", FILES = ["_next/static/chunks/0bt_eotdxgdgi.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0umhljdr4dr2c.js","_next/static/chunks/0w2ifjbg67nx6.js","_next/static/chunks/0x487mlf8ato4.js","_next/static/chunks/0yqdxqiidp7wp.js","_next/static/chunks/1lwja_b2k0-uh.js","_next/static/chunks/24zu3gca46fwd.js","_next/static/chunks/2cl6xc1w7bm3a.js","_next/static/chunks/2cl_0s2s5r68e.js","_next/static/chunks/3kd0gwfm-w7nu.js","_next/static/chunks/3o_cpzj50_0-4.js","_next/static/chunks/3wrc9uvkrc50u.css","_next/static/chunks/turbopack-01aid-c_i2a48.js","_next/static/eTE5wjkBCuSFAqGREXLwR/_buildManifest.js","_next/static/eTE5wjkBCuSFAqGREXLwR/_clientMiddlewareManifest.js","_next/static/eTE5wjkBCuSFAqGREXLwR/_ssgManifest.js","_next/static/media/apple-icon.0fsdqjdx7q9el.png","_next/static/media/favicon.1pw71niono4iz.ico","_next/static/media/pdf.worker.min.0gr_tv91ogbln.mjs","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","manifest.webmanifest"];
+const PREFIX = "wt-app-", CACHE = PREFIX + VERSION, HOME = new URL("./", self.location).href;
+const hashed = (url) => url.includes("/_next/static/"); // the name changes with the content, so a saved copy is never out of date
+
+// Saves one complete version of the app, or nothing: a half-saved one would open as a blank page.
+self.addEventListener("install", (e) => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  try {
+    await Promise.all(["", ...FILES].map(async (f) => {
+      const url = new URL(f, HOME).href;
+      const res = (hashed(url) && (await caches.match(url))) || (await fetch(url, { cache: hashed(url) ? "default" : "reload" }));
+      if (!res.ok || res.redirected) throw new Error(`Couldn't save ${url}`);
+      // Right after a publish GitHub may still hand out the old start page, which needs other files.
+      if (!f && (await sha(await res.clone().arrayBuffer())) !== START) throw new Error("The start page is from another version");
+      await cache.put(url, res);
+    }));
+  } catch (err) { await caches.delete(CACHE); throw err; } // the browser tries again on a later visit
+})()));
+const sha = async (data) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// Runs once no page uses the version before it. Other sites on the same address keep their own saved files.
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))));
+
+self.addEventListener("fetch", (e) => {
+  const r = e.request, url = r.url.split(/[?#]/)[0];
+  if (r.method !== "GET" || !url.startsWith(HOME)) return; // Google Sheet requests go straight out
+  if (r.mode === "navigate") { if (url === HOME || url === HOME + "index.html") e.respondWith(open()); return; }
+  e.respondWith(hashed(url) ? saved(url).then((hit) => hit || fetch(r)) : fetch(r).catch(async (err) => { const hit = await saved(url); if (hit) return hit; throw err; }));
+});
+const saved = async (url) => (await caches.open(CACHE)).match(url);
+
+/** The newest start page when there is internet; the saved one without, or when the connection takes over 3 seconds. */
+async function open() {
+  const copy = await saved(HOME);
+  const fresh = fetch(HOME, { cache: "no-cache" }).then((r) => { if (!r.ok || r.redirected) throw new Error("No start page"); return r; });
+  return copy ? Promise.race([fresh.catch(() => copy), new Promise((ok) => setTimeout(ok, 3000, copy))]) : fresh;
+}
