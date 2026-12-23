@@ -1,5 +1,5 @@
-// Lets the installed app open without internet. site.mjs fills in the three values below for every publish.
-const VERSION = "6d36aebb1117", START = "19ef2eb5dbf5773b20d22c1ee103095cc49565d965ace0d2b5aad63e7742f279", FILES = ["_next/static/NcvKe9xcuQgI6PbTQZOE0/_buildManifest.js","_next/static/NcvKe9xcuQgI6PbTQZOE0/_clientMiddlewareManifest.js","_next/static/NcvKe9xcuQgI6PbTQZOE0/_ssgManifest.js","_next/static/chunks/0bt_eotdxgdgi.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0qjnk30ilu-zp.css","_next/static/chunks/0umhljdr4dr2c.js","_next/static/chunks/0w2ifjbg67nx6.js","_next/static/chunks/0x487mlf8ato4.js","_next/static/chunks/0yqdxqiidp7wp.js","_next/static/chunks/24zu3gca46fwd.js","_next/static/chunks/2cl6xc1w7bm3a.js","_next/static/chunks/2cl_0s2s5r68e.js","_next/static/chunks/2nv1hzfzdme2d.js","_next/static/chunks/3kd0gwfm-w7nu.js","_next/static/chunks/3o_cpzj50_0-4.js","_next/static/chunks/turbopack-01aid-c_i2a48.js","_next/static/media/apple-icon.0fsdqjdx7q9el.png","_next/static/media/favicon.1pw71niono4iz.ico","_next/static/media/pdf.worker.min.0gr_tv91ogbln.mjs","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","manifest.webmanifest"];
+// Lets the installed app open without internet. site.mjs fills in the four values below for every publish.
+const BUILD = 1798023569439, VERSION = "85515ed915cc", START = "d98ffb3b25bd1e7c6eba6af92404d0d6683ab215cae2d71b817a38932b4131f7", FILES = ["_next/static/chunks/0bt_eotdxgdgi.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0umhljdr4dr2c.js","_next/static/chunks/0w2ifjbg67nx6.js","_next/static/chunks/0x487mlf8ato4.js","_next/static/chunks/0yqdxqiidp7wp.js","_next/static/chunks/15hcl0sst6c32.css","_next/static/chunks/18xo98ycg37vg.js","_next/static/chunks/24zu3gca46fwd.js","_next/static/chunks/2cl6xc1w7bm3a.js","_next/static/chunks/2cl_0s2s5r68e.js","_next/static/chunks/3kd0gwfm-w7nu.js","_next/static/chunks/3o_cpzj50_0-4.js","_next/static/chunks/turbopack-01aid-c_i2a48.js","_next/static/media/apple-icon.0fsdqjdx7q9el.png","_next/static/media/favicon.1pw71niono4iz.ico","_next/static/media/pdf.worker.min.0gr_tv91ogbln.mjs","_next/static/yBpl76CD7krThV2GDkYQn/_buildManifest.js","_next/static/yBpl76CD7krThV2GDkYQn/_clientMiddlewareManifest.js","_next/static/yBpl76CD7krThV2GDkYQn/_ssgManifest.js","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","manifest.webmanifest"];
 const PREFIX = "wt-app-", CACHE = PREFIX + VERSION, HOME = new URL("./", self.location).href;
 const hashed = (url) => url.includes("/_next/static/"); // the name changes with the content, so a saved copy is never out of date
 
@@ -22,6 +22,9 @@ const sha = async (data) => [...new Uint8Array(await crypto.subtle.digest("SHA-2
 // Runs once no page uses the version before it. Other sites on the same address keep their own saved files.
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))));
 
+// The app asks how new this version is, and tells it to take over when someone taps Update now.
+self.addEventListener("message", (e) => { if (e.data === "build") e.ports[0]?.postMessage(BUILD); if (e.data === "update") self.skipWaiting(); });
+
 self.addEventListener("fetch", (e) => {
   const r = e.request, url = r.url.split(/[?#]/)[0];
   if (r.method !== "GET" || !url.startsWith(HOME)) return; // Google Sheet requests go straight out
@@ -30,9 +33,14 @@ self.addEventListener("fetch", (e) => {
 });
 const saved = async (url) => (await caches.open(CACHE)).match(url);
 
-/** The newest start page when there is internet; the saved one without, or when the connection takes over 3 seconds. */
+/** The newest start page when there is internet; the saved one without, or when the connection takes over 3 seconds.
+    Just after a publish GitHub may still send the page before it, whose files are gone, so an older page is never used. */
 async function open() {
   const copy = await saved(HOME);
-  const fresh = fetch(HOME, { cache: "no-cache" }).then((r) => { if (!r.ok || r.redirected) throw new Error("No start page"); return r; });
+  const fresh = fetch(HOME, { cache: "no-cache" }).then(async (r) => {
+    if (!r.ok || r.redirected) throw new Error("No start page");
+    if (copy && Number((await r.clone().text()).match(/name="build" content="(\d+)"/)?.[1] ?? 0) < BUILD) throw new Error("An older start page");
+    return r;
+  });
   return copy ? Promise.race([fresh.catch(() => copy), new Promise((ok) => setTimeout(ok, 3000, copy))]) : fresh;
 }
