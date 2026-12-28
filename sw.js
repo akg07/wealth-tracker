@@ -1,5 +1,5 @@
 // Lets the installed app open without internet. site.mjs fills in the four values below for every publish.
-const BUILD = 1798456349807, VERSION = "5ec3583da46c", START = "119b8265fcc87e9245cf465315f49286394fc2f5fcfe5ccde63362baa4c56ef4", FILES = ["_next/static/LdeM76CzqY6Jx6Z3Jt-1Q/_buildManifest.js","_next/static/LdeM76CzqY6Jx6Z3Jt-1Q/_clientMiddlewareManifest.js","_next/static/LdeM76CzqY6Jx6Z3Jt-1Q/_ssgManifest.js","_next/static/chunks/0bt_eotdxgdgi.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0i3t-ibxfm3ce.js","_next/static/chunks/0umhljdr4dr2c.js","_next/static/chunks/0w2ifjbg67nx6.js","_next/static/chunks/0x487mlf8ato4.js","_next/static/chunks/0yqdxqiidp7wp.js","_next/static/chunks/1xuogat_p8auj.css","_next/static/chunks/24zu3gca46fwd.js","_next/static/chunks/2cl6xc1w7bm3a.js","_next/static/chunks/2cl_0s2s5r68e.js","_next/static/chunks/3kd0gwfm-w7nu.js","_next/static/chunks/3o_cpzj50_0-4.js","_next/static/chunks/3r3mzwrf4v2f2.css","_next/static/chunks/turbopack-01aid-c_i2a48.js","_next/static/media/apple-icon.0fsdqjdx7q9el.png","_next/static/media/favicon.1pw71niono4iz.ico","_next/static/media/pdf.worker.min.0gr_tv91ogbln.mjs","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","manifest.webmanifest"];
+const BUILD = 1798462655013, VERSION = "62c8c7cb926d", START = "501873eca36299ad3d3e75dff46f24054205ec56619a921101a26033a734c373", FILES = ["_next/static/1czAxfbuPDEbT2orMPa3z/_buildManifest.js","_next/static/1czAxfbuPDEbT2orMPa3z/_clientMiddlewareManifest.js","_next/static/1czAxfbuPDEbT2orMPa3z/_ssgManifest.js","_next/static/chunks/0bt_eotdxgdgi.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0fn4q41vf1wdn.css","_next/static/chunks/0umhljdr4dr2c.js","_next/static/chunks/0w2ifjbg67nx6.js","_next/static/chunks/0x487mlf8ato4.js","_next/static/chunks/0yqdxqiidp7wp.js","_next/static/chunks/1dfveg8y2liwp.css","_next/static/chunks/24zu3gca46fwd.js","_next/static/chunks/2cl6xc1w7bm3a.js","_next/static/chunks/2cl_0s2s5r68e.js","_next/static/chunks/3b4btrzdd49_a.js","_next/static/chunks/3kd0gwfm-w7nu.js","_next/static/chunks/3o_cpzj50_0-4.js","_next/static/chunks/turbopack-01aid-c_i2a48.js","_next/static/media/apple-icon.0fsdqjdx7q9el.png","_next/static/media/favicon.1pw71niono4iz.ico","_next/static/media/pdf.worker.min.0gr_tv91ogbln.mjs","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","manifest.webmanifest"];
 const PREFIX = "wt-app-", CACHE = PREFIX + VERSION, HOME = new URL("./", self.location).href;
 const hashed = (url) => url.includes("/_next/static/"); // the name changes with the content, so a saved copy is never out of date
 
@@ -29,9 +29,16 @@ self.addEventListener("fetch", (e) => {
   const r = e.request, url = r.url.split(/[?#]/)[0];
   if (r.method !== "GET" || !url.startsWith(HOME)) return; // Google Sheet requests go straight out
   if (r.mode === "navigate") { if (url === HOME || url === HOME + "index.html") e.respondWith(open()); return; }
+  if (url.startsWith(HOME + "howto/")) { e.respondWith(picture(r, url)); return; }
   e.respondWith(hashed(url) ? saved(url).then((hit) => hit || fetch(r)) : fetch(r).catch(async (err) => { const hit = await saved(url); if (hit) return hit; throw err; }));
 });
 const saved = async (url) => (await caches.open(CACHE)).match(url);
+/** The pictures of the guide aren't saved in advance. Each one that has been looked at stays for offline, until the next version. */
+async function picture(r, url) {
+  const hit = await saved(url); if (hit) return hit;
+  const res = await fetch(r); if (res.ok) await caches.open(CACHE).then((c) => c.put(url, res.clone())).catch(() => {});
+  return res;
+}
 
 /** The newest start page when there is internet; the saved one without, or when the connection takes over 3 seconds.
     Just after a publish GitHub may still send the page before it, whose files are gone, so an older page is never used. */
