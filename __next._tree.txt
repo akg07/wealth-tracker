@@ -1,4 +1,4 @@
-:HL["/wealth-tracker/_next/static/chunks/0a_8vvk4kmmrn.css","style"]
-:HL["/wealth-tracker/_next/static/chunks/0_42qyuh625dk.css","style"]
+:HL["/wealth-tracker/_next/static/chunks/29-0hh1o1boef.css","style"]
+:HL["/wealth-tracker/_next/static/chunks/157qike0a4oke.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"Exnk2gljF_N_5MGDDJBSr","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"1HCYRkV4eWZ_tllLHrSRT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
