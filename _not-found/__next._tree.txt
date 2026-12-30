@@ -2,4 +2,4 @@
 :HL["/wealth-tracker/_next/static/chunks/3w06liqn9wdfe.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"izw_7iH8X6Cq42BfhXXvy","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"WqTfCW2GD_bMkjwXII7G3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
