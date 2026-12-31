@@ -1,5 +1,5 @@
 :HL["/wealth-tracker/_next/static/chunks/29-0hh1o1boef.css","style"]
-:HL["/wealth-tracker/_next/static/chunks/2q81r6uymh3fx.css","style"]
+:HL["/wealth-tracker/_next/static/chunks/1ljhixf87lew-.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"TDSbNuhCfLI0xf4X5l9Pg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"kDd3Dhh3_ClFRtlc5hOnE","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
